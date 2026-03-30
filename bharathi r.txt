@@ -1,0 +1,122 @@
+# ================================
+# Heart Disease Prediction System
+# ================================
+
+# Step 1: Import Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Step 2: Create Dataset (Sample - Replace with CSV if needed)
+data = {
+    'age': [45, 50, 37, 62, 55, 48, 60, 52, 43, 58, 46, 54, 49, 61, 39],
+    'cholesterol': [230, 250, 180, 300, 270, 220, 290, 260, 210, 280, 240, 265, 255, 295, 200],
+    'blood_pressure': [130, 140, 120, 150, 145, 135, 155, 148, 125, 142, 132, 138, 136, 149, 128],
+    'max_heart_rate': [150, 140, 170, 130, 135, 145, 128, 138, 160, 132, 148, 142, 144, 129, 165],
+    'heart_disease': [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0]
+}
+
+# Convert to DataFrame
+df = pd.DataFrame(data)
+
+# Step 3: Display dataset info
+print("Dataset Info:\n")
+print(df.info())
+
+print("\nDataset Description:\n")
+print(df.describe())
+
+# Step 4: Check for missing values
+print("\nMissing Values:\n")
+print(df.isnull().sum())
+
+# Step 5: Feature Selection
+X = df[['age', 'cholesterol', 'blood_pressure', 'max_heart_rate']]
+y = df['heart_disease']
+
+# Step 6: Split Data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 7: Feature Scaling
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 8: Model Training
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# Step 9: Predictions
+y_pred = model.predict(X_test)
+
+# Step 10: Model Evaluation
+accuracy = accuracy_score(y_test, y_pred)
+print("\nModel Accuracy:", accuracy)
+
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:\n")
+print(classification_report(y_test, y_pred))
+
+# Step 11: Visualization
+plt.figure()
+plt.bar(['Actual 0', 'Actual 1'], np.bincount(y))
+plt.title("Distribution of Heart Disease")
+plt.xlabel("Class")
+plt.ylabel("Count")
+plt.show()
+
+# Step 12: Feature Importance
+coefficients = model.coef_[0]
+features = ['age', 'cholesterol', 'blood_pressure', 'max_heart_rate']
+
+print("\nFeature Importance:")
+for i in range(len(features)):
+    print(features[i], ":", coefficients[i])
+
+# Step 13: Predict New Patient (User Input)
+print("\n--- Enter New Patient Data ---")
+
+age = int(input("Enter Age: "))
+chol = int(input("Enter Cholesterol: "))
+bp = int(input("Enter Blood Pressure: "))
+hr = int(input("Enter Max Heart Rate: "))
+
+new_data = np.array([[age, chol, bp, hr]])
+new_data_scaled = scaler.transform(new_data)
+
+prediction = model.predict(new_data_scaled)
+
+# Step 14: Output Result
+if prediction[0] == 1:
+    print("\n⚠️ Result: High Risk of Heart Disease")
+else:
+    print("\n✅ Result: Low Risk of Heart Disease")
+
+# Step 15: Probability Prediction
+prob = model.predict_proba(new_data_scaled)
+print("\nPrediction Probability:", prob)
+
+# Step 16: Save Model (Optional)
+import pickle
+
+with open("heart_model.pkl", "wb") as file:
+    pickle.dump(model, file)
+
+print("\nModel saved successfully!")
+
+# Step 17: Load Model (Optional)
+with open("heart_model.pkl", "rb") as file:
+    loaded_model = pickle.load(file)
+
+print("Model loaded successfully!")
+
+# Step 18: Test Loaded Model
+test_pred = loaded_model.predict(new_data_scaled)
+print("Loaded Model Prediction:", test_pred)
